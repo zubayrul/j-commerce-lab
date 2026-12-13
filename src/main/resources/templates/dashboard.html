@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>J-Commerce Studio Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f4f6f9;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        }
+        .brand-bar {
+            background: linear-gradient(90deg, #111827 0%, #1f2937 100%);
+        }
+        .kpi-card {
+            border: none;
+            border-radius: 14px;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+        }
+        .panel-card {
+            border: none;
+            border-radius: 14px;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+        }
+        .table thead th {
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #6b7280;
+            border-bottom-width: 1px;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-dark brand-bar px-4 py-3">
+    <div class="container-fluid">
+        <div>
+            <span class="navbar-brand fw-bold fs-5 mb-0">J-Commerce</span>
+            <span class="badge bg-primary-subtle text-primary-emphasis ms-2">Lab Edition</span>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="/" class="btn btn-outline-light btn-sm">Reset View</a>
+            <a href="/products" class="btn btn-warning btn-sm fw-semibold" target="_blank">JSON API</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container my-4">
+    <!-- Top Summary Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-lg-3">
+            <div class="card kpi-card p-3">
+                <div class="text-muted small">Total Products</div>
+                <div class="fs-2 fw-bold mt-1" th:text="${totalProducts}">0</div>
+                <div class="text-secondary small">Active catalog items</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card kpi-card p-3">
+                <div class="text-muted small">Inventory Value</div>
+                <div class="fs-2 fw-bold text-success mt-1" th:text="'৳ ' + ${totalValue}">৳ 0</div>
+                <div class="text-secondary small">Total stock valuation</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card kpi-card p-3">
+                <div class="text-muted small">Low Stock Alerts</div>
+                <div class="fs-2 fw-bold text-danger mt-1" th:text="${lowStockCount}">0</div>
+                <div class="text-secondary small">Items with stock ≤ 5</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card kpi-card p-3">
+                <div class="text-muted small">Runtime Status</div>
+                <div class="fs-2 fw-bold text-primary mt-1">Live</div>
+                <div class="text-secondary small">Spring Boot + Thymeleaf</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Left Column: Add Product Form -->
+        <div class="col-lg-4">
+            <div class="card panel-card p-4">
+                <h5 class="fw-bold mb-3">Add New Product</h5>
+                <form action="/add-product" method="post">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Product Name</label>
+                        <input type="text" name="name" class="form-control" placeholder="e.g. Mechanical Keyboard" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Category</label>
+                        <select name="category" class="form-select">
+                            <option value="Electronics">Electronics</option>
+                            <option value="Audio">Audio</option>
+                            <option value="Wearables">Wearables</option>
+                            <option value="Accessories">Accessories</option>
+                        </select>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">Price (BDT)</label>
+                            <input type="number" name="price" class="form-control" placeholder="3200" min="1" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">Stock Qty</label>
+                            <input type="number" name="stock" class="form-control" placeholder="10" min="0" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-dark w-100 py-2 fw-semibold">+ Save Product</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Right Column: Search, Filter & Catalog Table -->
+        <div class="col-lg-8">
+            <div class="card panel-card p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <h5 class="fw-bold mb-0">Product Catalog</h5>
+                    <form action="/" method="get" class="d-flex flex-wrap gap-2">
+                        <input type="text" name="keyword" th:value="${keyword}" class="form-control form-control-sm" placeholder="Search product...">
+                        <select name="category" class="form-select form-select-sm" style="width: auto;">
+                            <option value="All" th:selected="${selectedCategory == 'All'}">All Categories</option>
+                            <option value="Electronics" th:selected="${selectedCategory == 'Electronics'}">Electronics</option>
+                            <option value="Audio" th:selected="${selectedCategory == 'Audio'}">Audio</option>
+                            <option value="Wearables" th:selected="${selectedCategory == 'Wearables'}">Wearables</option>
+                            <option value="Accessories" th:selected="${selectedCategory == 'Accessories'}">Accessories</option>
+                        </select>
+                        <button type="submit" class="btn btn-primary btn-sm px-3">Filter</button>
+                    </form>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Product</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Stock</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="item : ${products}">
+                                <td class="text-muted" th:text="${item.id}">1</td>
+                                <td class="fw-semibold" th:text="${item.name}">Laptop</td>
+                                <td>
+                                    <span class="badge bg-secondary-subtle text-dark" th:text="${item.category}">Electronics</span>
+                                </td>
+                                <td class="fw-semibold" th:text="'৳ ' + ${item.price}">৳ 65000</td>
+                                <td>
+                                    <span th:if="${item.stock > 5}" class="badge bg-success-subtle text-success" th:text="${item.stock} + ' in stock'">8 in stock</span>
+                                    <span th:if="${item.stock <= 5}" class="badge bg-danger-subtle text-danger" th:text="${item.stock} + ' low stock'">4 low stock</span>
+                                </td>
+                                <td class="text-end">
+                                    <form action="/delete-product" method="post" class="d-inline">
+                                        <input type="hidden" name="id" th:value="${item.id}">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(products)}">
+                                <td colspan="6" class="text-center text-muted py-4">No matching products found.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
