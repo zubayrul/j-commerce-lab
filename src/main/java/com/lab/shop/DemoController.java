@@ -1,4 +1,4 @@
-package com.rezaur.main;
+package com.lab.shop;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;

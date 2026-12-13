@@ -1,4 +1,4 @@
-package com.rezaur.main;
+package com.lab.shop;
 
 public class Product {
     private int id;

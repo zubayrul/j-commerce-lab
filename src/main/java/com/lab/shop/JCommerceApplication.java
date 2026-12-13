@@ -1,4 +1,4 @@
-package com.rezaur.main;
+package com.lab.shop;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

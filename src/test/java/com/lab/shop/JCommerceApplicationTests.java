@@ -1,4 +1,4 @@
-package com.rezaur.main;
+package com.lab.shop;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
